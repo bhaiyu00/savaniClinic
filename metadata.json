@@ -1,0 +1,6 @@
+{
+  "name": "Savani Clinic — Clinic Management System",
+  "description": "Complete healthcare management system for Savani Clinic with real-time Doctor and Receptionist dashboards, WhatsApp AI appointment booking, digital prescriptions, pharmacy inventory, and financial analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

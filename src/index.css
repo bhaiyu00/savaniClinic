@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-clinic-bg: #F7F9FC;
+  --color-clinic-surface: #FFFFFF;
+  --color-clinic-primary: #3978C5;
+  --color-clinic-secondary: #64A8A0;
+  --color-clinic-text: #253247;
+  --color-clinic-muted: #8792A2;
+  --color-clinic-success: #2DA77A;
+  --color-clinic-warning: #E9A23B;
+  --color-clinic-danger: #E16B6B;
+  --color-clinic-border: #E9EEF4;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7F9FC;
+    color: #253247;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-main-content {
+    padding-left: 0 !important;
+  }
+  .print-main-content main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .print-modal-root {
+    position: static !important;
+    inset: auto !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  .print-modal-card {
+    max-width: 100% !important;
+    max-height: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+}

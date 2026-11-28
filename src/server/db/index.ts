@@ -37,7 +37,7 @@ export async function initializeClinicStore(): Promise<ClinicStore> {
     throw new Error('MONGODB_URI must start with "mongodb://" or "mongodb+srv://".');
   }
 
-  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 30000 });
   storeInstance = new MongoClinicStore();
   console.log(`[Savani Clinic DB] Connected to MongoDB database "${mongoose.connection.name}"`);
 

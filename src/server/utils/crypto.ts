@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import type { UserRole } from '../../shared/types.js';
+import type { UserRole } from '../../shared/types';
 
 // Per securecoder-persona: read JWT_SECRET from env with an in-memory crypto.randomBytes(32) fallback
 const IN_MEMORY_JWT_SECRET = crypto.randomBytes(32).toString('hex');

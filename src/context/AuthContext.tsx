@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, setInMemoryAuthToken } from '../lib/api';
 import type { UserDTO } from '../shared/types';

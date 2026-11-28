@@ -1,9 +1,7 @@
-import path from 'node:path';
 import mongoose from 'mongoose';
-import { hashPassword } from '../utils/crypto.js';
-import { MongoClinicStore } from './mongoStore.js';
-import { SqliteClinicStore } from './sqliteStore.js';
-import type { ClinicStore } from './types.js';
+import { hashPassword } from '../utils/crypto';
+import { MongoClinicStore } from './mongoStore';
+import type { ClinicStore } from './types';
 
 let storeInstance: ClinicStore | null = null;
 
@@ -32,30 +30,16 @@ export async function initializeClinicStore(): Promise<ClinicStore> {
   if (storeInstance) return storeInstance;
 
   const mongoUri = normalizeMongoUri(process.env.MONGODB_URI);
-  if (mongoUri) {
-    if (!/^mongodb(\+srv)?:\/\//i.test(mongoUri)) {
-      console.warn(
-        '[Savani Clinic DB] MONGODB_URI does not start with "mongodb://" or "mongodb+srv://". Falling back to embedded SQLite store.'
-      );
-    } else {
-      try {
-        await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
-        storeInstance = new MongoClinicStore();
-        console.log('[Savani Clinic DB] Connected to MongoDB via Mongoose');
-      } catch (err) {
-        console.warn(
-          '[Savani Clinic DB] Failed to connect to MongoDB, falling back to embedded SQLite store:',
-          err instanceof Error ? err.message : err
-        );
-      }
-    }
+  if (!mongoUri) {
+    throw new Error('MONGODB_URI is required; this application only supports MongoDB.');
+  }
+  if (!/^mongodb(\+srv)?:\/\//i.test(mongoUri)) {
+    throw new Error('MONGODB_URI must start with "mongodb://" or "mongodb+srv://".');
   }
 
-  if (!storeInstance) {
-    const dbPath = path.resolve(process.cwd(), 'data', 'savani-clinic.db');
-    storeInstance = new SqliteClinicStore(dbPath);
-    console.log(`[Savani Clinic DB] Initialized persistent embedded SQLite store at ${dbPath}`);
-  }
+  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
+  storeInstance = new MongoClinicStore();
+  console.log(`[Savani Clinic DB] Connected to MongoDB database "${mongoose.connection.name}"`);
 
   // Optional env-configured Doctor account provisioning (never hardcoded)
   const envDocEmail = process.env.DOCTOR_EMAIL?.trim();

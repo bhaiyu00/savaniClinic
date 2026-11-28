@@ -1,20 +1,23 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Savani Clinic
 
-# Run and deploy your AI Studio app
+Next.js App Router clinic management system with MongoDB persistence and Socket.IO real-time updates.
 
-This contains everything you need to run your app locally.
+## Requirements
 
-View your app in AI Studio: https://ai.studio/apps/be803605-2555-4762-97a4-1911f90c6afe
+- Node.js 20.9 or newer
+- MongoDB connection string
 
-## Run Locally
+## Local development
 
-**Prerequisites:**  Node.js
+1. Install dependencies: `npm install`
+2. Set `MONGODB_URI` in your local `.env` file. See `.env.example` for the required variable and optional service settings.
+3. Start the application: `npm run dev`
 
+The application uses MongoDB only. It stops during startup if `MONGODB_URI` is missing or the database cannot be reached; it does not fall back to local storage.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Production
+
+- Build: `npm run build`
+- Start: `npm start`
+
+AI Studio reference: https://ai.studio/apps/be803605-2555-4762-97a4-1911f90c6afe

@@ -21,8 +21,8 @@ import type {
   UserDTO,
   UserRole,
   WhatsAppMessageRecord,
-} from '../../shared/types.js';
-import { MongoModels } from './mongoSchemas.js';
+} from '../../shared/types';
+import { MongoModels } from './mongoSchemas';
 import type {
   AdjustStockInput,
   ClinicStore,
@@ -34,7 +34,7 @@ import type {
   RecordPharmacySaleInput,
   SaveConsultationInput,
   StoredUser,
-} from './types.js';
+} from './types';
 
 function todayDateStr(): string {
   return new Date().toISOString().slice(0, 10);

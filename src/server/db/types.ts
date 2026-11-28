@@ -24,7 +24,7 @@ import type {
   UserDTO,
   UserRole,
   WhatsAppMessageRecord,
-} from '../../shared/types.js';
+} from '../../shared/types';
 
 export interface StoredUser extends UserDTO {
   passwordHash: string;
@@ -132,7 +132,7 @@ export interface CreateNotificationInput {
 }
 
 export interface ClinicStore {
-  readonly driverName: 'mongodb' | 'sqlite';
+  readonly driverName: 'mongodb';
 
   // Users & Auth
   countUsers(): Promise<number>;

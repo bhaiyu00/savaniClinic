@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { Calendar, Download, FileText, Phone, MapPin, X } from 'lucide-react';
 import { api, extractErrorMessage } from '../lib/api';

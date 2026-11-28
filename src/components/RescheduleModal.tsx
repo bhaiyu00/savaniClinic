@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
 import { CalendarClock, X } from 'lucide-react';
 import { api, extractErrorMessage } from '../lib/api';

@@ -1,9 +1,9 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer } from 'socket.io';
-import type { AppointmentRecord, NotificationRecord, PatientBasic } from '../../shared/types.js';
-import { getClinicStore } from '../db/index.js';
-import { verifySessionToken } from '../utils/crypto.js';
-import { AUTH_COOKIE_NAME } from '../middleware/auth.js';
+import type { AppointmentRecord, NotificationRecord, PatientBasic } from '../../shared/types';
+import { getClinicStore } from '../db/index';
+import { verifySessionToken } from '../utils/crypto';
+import { AUTH_COOKIE_NAME } from '../constants';
 
 let ioInstance: SocketIOServer | null = null;
 

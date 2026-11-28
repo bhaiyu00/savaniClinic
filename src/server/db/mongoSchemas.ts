@@ -1,4 +1,9 @@
-import mongoose, { Schema } from 'mongoose';
+import mongoose, { Schema, type Model } from 'mongoose';
+
+function getModel<T>(name: string, schema: Schema<T>): Model<T> {
+  const existing = mongoose.models[name] as Model<T> | undefined;
+  return existing ?? mongoose.model<T>(name, schema);
+}
 
 const userSchema = new Schema(
   {
@@ -294,18 +299,18 @@ const clinicSettingsSchema = new Schema(
 );
 
 export const MongoModels = {
-  User: mongoose.models.User || mongoose.model('User', userSchema),
-  Patient: mongoose.models.Patient || mongoose.model('Patient', patientSchema),
-  Appointment: mongoose.models.Appointment || mongoose.model('Appointment', appointmentSchema),
-  QueueCounter: mongoose.models.QueueCounter || mongoose.model('QueueCounter', queueCounterSchema),
-  Consultation: mongoose.models.Consultation || mongoose.model('Consultation', consultationSchema),
-  Prescription: mongoose.models.Prescription || mongoose.model('Prescription', prescriptionSchema),
-  Medicine: mongoose.models.Medicine || mongoose.model('Medicine', medicineSchema),
-  InventoryTransaction: mongoose.models.InventoryTransaction || mongoose.model('InventoryTransaction', inventoryTxSchema),
-  PharmacySale: mongoose.models.PharmacySale || mongoose.model('PharmacySale', pharmacySaleSchema),
-  Payment: mongoose.models.Payment || mongoose.model('Payment', paymentSchema),
-  WhatsAppMessage: mongoose.models.WhatsAppMessage || mongoose.model('WhatsAppMessage', whatsappMsgSchema),
-  Notification: mongoose.models.Notification || mongoose.model('Notification', notificationSchema),
-  AuditLog: mongoose.models.AuditLog || mongoose.model('AuditLog', auditLogSchema),
-  ClinicSettings: mongoose.models.ClinicSettings || mongoose.model('ClinicSettings', clinicSettingsSchema),
+  User: getModel('User', userSchema),
+  Patient: getModel('Patient', patientSchema),
+  Appointment: getModel('Appointment', appointmentSchema),
+  QueueCounter: getModel('QueueCounter', queueCounterSchema),
+  Consultation: getModel('Consultation', consultationSchema),
+  Prescription: getModel('Prescription', prescriptionSchema),
+  Medicine: getModel('Medicine', medicineSchema),
+  InventoryTransaction: getModel('InventoryTransaction', inventoryTxSchema),
+  PharmacySale: getModel('PharmacySale', pharmacySaleSchema),
+  Payment: getModel('Payment', paymentSchema),
+  WhatsAppMessage: getModel('WhatsAppMessage', whatsappMsgSchema),
+  Notification: getModel('Notification', notificationSchema),
+  AuditLog: getModel('AuditLog', auditLogSchema),
+  ClinicSettings: getModel('ClinicSettings', clinicSettingsSchema),
 };

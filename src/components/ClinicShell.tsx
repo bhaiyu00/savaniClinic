@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from '../lib/next-navigation';
 import {
   Activity,
   BarChart3,

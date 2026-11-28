@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { extractErrorMessage } from '../lib/api';
 
 export function LoginPage() {
-  const { initialized, login, bootstrap } = useAuth();
+  const { initialized, configurationError, login, bootstrap, refreshSession } = useAuth();
   const navigate = useNavigate();
 
   // Login form state
@@ -88,7 +88,22 @@ export function LoginPage() {
         )}
 
         {initialized === null ? (
-          <p className="text-sm text-[#8792A2]">Checking clinic configuration...</p>
+          <div className="space-y-3">
+            {configurationError ? (
+              <>
+                <p role="alert" className="text-sm text-[#E16B6B]">{configurationError}</p>
+                <button
+                  type="button"
+                  onClick={() => void refreshSession()}
+                  className="w-full py-2.5 rounded-lg text-sm font-semibold text-white bg-[#3978C5] hover:bg-[#2F68AD] transition-colors"
+                >
+                  Retry connection
+                </button>
+              </>
+            ) : (
+              <p className="text-sm text-[#8792A2]">Checking clinic configuration...</p>
+            )}
+          </div>
         ) : initialized === false ? (
           <form onSubmit={handleBootstrap} className="space-y-4">
             <div className="p-3 rounded-lg bg-[#F7F9FC] border border-[#E9EEF4] text-xs text-[#526075]">

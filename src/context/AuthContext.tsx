@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, setInMemoryAuthToken } from '../lib/api';
+import { api, extractErrorMessage, setInMemoryAuthToken } from '../lib/api';
 import type { UserDTO } from '../shared/types';
 
 interface BootstrapPayload {
@@ -20,6 +20,7 @@ interface AuthContextValue {
   token: string | null;
   loading: boolean;
   initialized: boolean | null;
+  configurationError: string | null;
   login: (email: string, password: string) => Promise<UserDTO>;
   bootstrap: (payload: BootstrapPayload) => Promise<UserDTO>;
   logout: () => Promise<void>;
@@ -33,9 +34,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [initialized, setInitialized] = useState<boolean | null>(null);
+  const [configurationError, setConfigurationError] = useState<string | null>(null);
 
   const refreshSession = useCallback(async () => {
     setLoading(true);
+    setConfigurationError(null);
     try {
       const bootRes = await api.get<{ initialized: boolean }>('/auth/bootstrap-status');
       setInitialized(bootRes.data.initialized);
@@ -56,6 +59,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setToken(null);
         setInMemoryAuthToken(null);
       }
+    } catch (error) {
+      setUser(null);
+      setToken(null);
+      setInMemoryAuthToken(null);
+      setInitialized(null);
+      setConfigurationError(extractErrorMessage(error, 'Could not check clinic configuration.'));
     } finally {
       setLoading(false);
     }
@@ -95,7 +104,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, initialized, login, bootstrap, logout, refreshSession }}>
+    <AuthContext.Provider
+      value={{ user, token, loading, initialized, configurationError, login, bootstrap, logout, refreshSession }}
+    >
       {children}
     </AuthContext.Provider>
   );

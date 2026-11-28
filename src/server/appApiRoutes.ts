@@ -5,6 +5,7 @@ import {
   emitNewAppointment,
   emitNotificationAcknowledged,
   emitNotificationCreated,
+  emitPatientDeleted,
   emitPatientRegistered,
   emitPatientSentToDoctor,
   emitWhatsAppMessageReceived,
@@ -176,6 +177,7 @@ export async function dispatchApi(request: Request): Promise<Response> {
   if (route[0] === 'patients' && route[1] === 'lookup-mobile' && route.length === 3 && method === 'GET') return patientLookup(request, route[2]);
   if (route[0] === 'patients' && route.length === 2 && method === 'GET') return patientGet(request, route[1]);
   if (route[0] === 'patients' && route.length === 2 && method === 'PATCH') return patientUpdate(request, route[1]);
+  if (route[0] === 'patients' && route.length === 2 && method === 'DELETE') return patientDelete(request, route[1]);
   if (key === 'appointments' && method === 'GET') return appointmentsList(request);
   if (key === 'appointments' && method === 'POST') return appointmentsCreate(request);
   if (key === 'appointments/slots' && method === 'GET') return appointmentsSlots(request);
@@ -438,6 +440,20 @@ async function patientUpdate(request: Request, id: string): Promise<Response> {
     });
     return json({ patient: updated });
   });
+}
+
+async function patientDelete(request: Request, id: string): Promise<Response> {
+  return run(request, async (context) => {
+    const deleted = await getClinicStore().deletePatientAtomic(id, {
+      userId: context.user!.id,
+      userName: context.user!.name,
+      userRole: context.user!.role,
+      ipAddress: context.ipAddress,
+    });
+    if (!deleted) return json({ error: 'Patient not found' }, 404);
+    emitPatientDeleted(id);
+    return json({ ok: true });
+  }, doctorRole);
 }
 
 async function appointmentsSlots(request: Request): Promise<Response> {

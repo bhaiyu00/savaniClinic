@@ -159,6 +159,11 @@ export function emitPatientRegistered(patient: PatientBasic): void {
   ioInstance.to('role:DOCTOR').to('role:RECEPTIONIST').emit('patient_registered', patient);
 }
 
+export function emitPatientDeleted(patientId: string): void {
+  if (!ioInstance) return;
+  ioInstance.to('role:DOCTOR').to('role:RECEPTIONIST').emit('patient_deleted', { patientId });
+}
+
 export function emitWhatsAppMessageReceived(message: unknown): void {
   if (!ioInstance) return;
   ioInstance.to('role:DOCTOR').emit('whatsapp_message_received', message);

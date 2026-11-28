@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from '../../lib/next-navigation';
-import { Eye, GitMerge, Pencil, Plus, Search, X } from 'lucide-react';
+import { Eye, GitMerge, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { ClinicShell } from '../../components/ClinicShell';
 import { PatientDetailsDrawer } from '../../components/PatientDetailsDrawer';
 import { useRealtime } from '../../context/RealtimeContext';
@@ -19,6 +19,7 @@ export function DoctorPatientsPage() {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [drawerPatientId, setDrawerPatientId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Add / Edit modal
   const [formOpen, setFormOpen] = useState(false);
@@ -54,9 +55,11 @@ export function DoctorPatientsPage() {
     loadPatients();
     const u1 = subscribe('patient_registered', loadPatients);
     const u2 = subscribe('consultation_completed', loadPatients);
+    const u3 = subscribe('patient_deleted', loadPatients);
     return () => {
       u1();
       u2();
+      u3();
     };
   }, [loadPatients, subscribe]);
 
@@ -123,6 +126,27 @@ export function DoctorPatientsPage() {
       setFeedback({ type: 'error', text: extractErrorMessage(err, 'Failed to merge patient records') });
     } finally {
       setMerging(false);
+    }
+  };
+
+  const handleDeletePatient = async (patient: PatientBasic) => {
+    const confirmed = window.confirm(
+      `Permanently delete ${patient.fullName} and all linked appointments, medical history, prescriptions, pharmacy and payment records, WhatsApp messages, and notifications? This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setDeletingId(patient.id);
+    setFeedback(null);
+    try {
+      await api.delete(`/patients/${patient.id}`);
+      setFeedback({ type: 'success', text: `Permanently deleted patient ${patient.patientCode}.` });
+      if (drawerPatientId === patient.id) setDrawerPatientId(null);
+      if (editing?.id === patient.id) setFormOpen(false);
+      await loadPatients();
+    } catch (err) {
+      setFeedback({ type: 'error', text: extractErrorMessage(err, 'Failed to delete patient') });
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -243,6 +267,16 @@ export function DoctorPatientsPage() {
                             className="p-1.5 text-[#8792A2] hover:text-[#253247] rounded-md hover:bg-[#F7F9FC]"
                           >
                             <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePatient(p)}
+                            disabled={deletingId === p.id}
+                            title="Permanently Delete Patient"
+                            aria-label={`Permanently delete ${p.fullName}`}
+                            className="p-1.5 text-[#E16B6B] hover:text-[#C24141] rounded-md hover:bg-[#FEF2F2] disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"

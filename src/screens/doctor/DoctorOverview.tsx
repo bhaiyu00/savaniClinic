@@ -56,6 +56,7 @@ export function DoctorOverview() {
       subscribe('whatsapp_booking_received', loadOverview),
       subscribe('queue_updated', loadOverview),
       subscribe('consultation_completed', loadOverview),
+      subscribe('patient_deleted', loadOverview),
     ];
     return () => unsubs.forEach((u) => u());
   }, [loadOverview, subscribe]);

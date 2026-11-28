@@ -154,6 +154,10 @@ export interface ClinicStore {
   createPatient(input: CreatePatientInput): Promise<PatientBasic>;
   updatePatient(id: string, patch: Partial<Omit<PatientBasic, 'id' | 'patientCode' | 'createdAt'>>): Promise<PatientBasic | null>;
   mergePatientsAtomic(primaryId: string, duplicateId: string): Promise<PatientBasic>;
+  deletePatientAtomic(
+    id: string,
+    actor: { userId: string; userName: string; userRole: UserRole; ipAddress?: string }
+  ): Promise<boolean>;
 
   // Appointments & Queue
   listAppointments(filters?: { date?: string; status?: AppointmentStatus; source?: BookingSource; patientId?: string; search?: string }): Promise<AppointmentRecord[]>;

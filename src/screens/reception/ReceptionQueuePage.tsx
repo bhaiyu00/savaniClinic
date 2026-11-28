@@ -42,6 +42,7 @@ export function ReceptionQueuePage() {
       subscribe('doctor_consultation_started', loadQueue),
       subscribe('doctor_consultation_completed', loadQueue),
       subscribe('patient_called', loadQueue),
+      subscribe('patient_deleted', loadQueue),
     ];
     return () => unsubs.forEach((u) => u());
   }, [loadQueue, subscribe]);

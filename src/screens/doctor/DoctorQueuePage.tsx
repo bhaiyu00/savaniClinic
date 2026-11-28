@@ -44,6 +44,7 @@ export function DoctorQueuePage() {
       subscribe('patient_sent_to_doctor', loadQueue),
       subscribe('queue_updated', loadQueue),
       subscribe('whatsapp_booking_received', loadQueue),
+      subscribe('patient_deleted', loadQueue),
     ];
     return () => unsubs.forEach((u) => u());
   }, [loadQueue, subscribe]);

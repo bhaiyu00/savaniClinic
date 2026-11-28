@@ -2,12 +2,12 @@ import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { UserRole } from '../../shared/types';
 
-// Per securecoder-persona: read JWT_SECRET from env with an in-memory crypto.randomBytes(32) fallback
-const IN_MEMORY_JWT_SECRET = crypto.randomBytes(32).toString('hex');
-
 export function getJwtSecret(): string {
   const envSecret = process.env.JWT_SECRET?.trim();
-  return envSecret && envSecret.length >= 16 ? envSecret : IN_MEMORY_JWT_SECRET;
+  if (!envSecret || envSecret.length < 16) {
+    throw new Error('JWT_SECRET is required and must be at least 16 characters.');
+  }
+  return envSecret;
 }
 
 export function hashPassword(password: string): string {

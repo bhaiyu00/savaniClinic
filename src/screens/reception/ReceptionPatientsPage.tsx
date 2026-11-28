@@ -46,7 +46,12 @@ export function ReceptionPatientsPage() {
 
   useEffect(() => {
     loadPatients();
-    return subscribe('patient_registered', loadPatients);
+    const unsubscribeRegistered = subscribe('patient_registered', loadPatients);
+    const unsubscribeDeleted = subscribe('patient_deleted', loadPatients);
+    return () => {
+      unsubscribeRegistered();
+      unsubscribeDeleted();
+    };
   }, [loadPatients, subscribe]);
 
   const openCreateModal = () => {

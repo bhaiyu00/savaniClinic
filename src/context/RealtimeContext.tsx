@@ -11,6 +11,7 @@ export type ClinicRealtimeEventName =
   | 'appointment_updated'
   | 'appointment_cancelled'
   | 'patient_registered'
+  | 'patient_deleted'
   | 'queue_updated'
   | 'patient_called'
   | 'consultation_started'
@@ -121,6 +122,11 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       setPendingArrivals((prev) => prev.filter((n) => n.id !== notif.id));
       setNotifications((prev) => prev.map((n) => (n.id === notif.id ? notif : n)));
       emitLocal('patient_notification_acknowledged', notif);
+    });
+
+    socket.on('patient_deleted', (payload: any) => {
+      refreshNotifications();
+      emitLocal('patient_deleted', payload);
     });
 
     socket.on('notification_received', (notif: NotificationRecord) => {

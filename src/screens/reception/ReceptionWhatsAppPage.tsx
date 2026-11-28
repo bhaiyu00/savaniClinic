@@ -39,6 +39,7 @@ export function ReceptionWhatsAppPage() {
       subscribe('appointment_updated', loadBookings),
       subscribe('appointment_status_updated', loadBookings),
       subscribe('appointment_cancelled', loadBookings),
+      subscribe('patient_deleted', loadBookings),
     ];
     return () => unsubs.forEach((u) => u());
   }, [loadBookings, subscribe]);

@@ -52,6 +52,7 @@ export function ReceptionOverview() {
       subscribe('whatsapp_booking_received', loadData),
       subscribe('doctor_consultation_started', loadData),
       subscribe('doctor_consultation_completed', loadData),
+      subscribe('patient_deleted', loadData),
     ];
     return () => unsubs.forEach((u) => u());
   }, [loadData, subscribe]);

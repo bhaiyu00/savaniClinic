@@ -391,6 +391,98 @@ export class MongoClinicStore implements ClinicStore {
     return this.mapPatient(primary.toObject());
   }
 
+  async deletePatientAtomic(
+    id: string,
+    actor: { userId: string; userName: string; userRole: UserRole; ipAddress?: string }
+  ): Promise<boolean> {
+    if (!mongoose.isValidObjectId(id)) return false;
+
+    const session = await mongoose.startSession();
+    let deleted = false;
+    try {
+      await session.withTransaction(async () => {
+        const patient = await MongoModels.Patient.findById(id).session(session).lean();
+        if (!patient) return;
+
+        const patientId = patient._id;
+        const patientIdString = String(patient._id);
+        const phoneDigits = patient.mobile.replace(/\D/g, '');
+        const phoneVariants = [...new Set([patient.mobile, phoneDigits, phoneDigits ? `+${phoneDigits}` : ''])].filter(Boolean);
+        const appointments = await MongoModels.Appointment.find({ patientId }).select('_id').session(session).lean();
+        const consultations = await MongoModels.Consultation.find({ patientId }).select('_id').session(session).lean();
+        const prescriptions = await MongoModels.Prescription.find({ patientId }).select('_id').session(session).lean();
+        const sales = await MongoModels.PharmacySale.find({ patientId }).select('_id transactionId').session(session).lean();
+        const payments = await MongoModels.Payment.find({ patientId }).select('_id').session(session).lean();
+        const appointmentIds = appointments.map((record) => String(record._id));
+        const consultationIds = consultations.map((record) => String(record._id));
+        const prescriptionIds = prescriptions.map((record) => String(record._id));
+        const saleIds = sales.map((record) => String(record._id));
+        const paymentIds = payments.map((record) => String(record._id));
+        const saleTransactionIds = sales.map((record) => record.transactionId);
+        const relatedEntityIds = [
+          patientIdString,
+          ...appointmentIds,
+          ...consultationIds,
+          ...prescriptionIds,
+          ...saleIds,
+          ...paymentIds,
+        ];
+
+        await MongoModels.Appointment.deleteMany({ patientId }, { session });
+        await MongoModels.Consultation.deleteMany({ patientId }, { session });
+        await MongoModels.Prescription.deleteMany({ patientId }, { session });
+        await MongoModels.PharmacySale.deleteMany({ patientId }, { session });
+        await MongoModels.Payment.deleteMany(
+          { $or: [{ patientId }, { referenceId: { $in: [...consultationIds, ...saleIds] } }] },
+          { session }
+        );
+        await MongoModels.InventoryTransaction.deleteMany({ referenceId: { $in: saleTransactionIds } }, { session });
+        await MongoModels.WhatsAppMessage.deleteMany(
+          {
+            $or: [
+              { patientId: patientIdString },
+              { appointmentId: { $in: appointmentIds } },
+              { fromPhone: { $in: phoneVariants } },
+              { toPhone: { $in: phoneVariants } },
+            ],
+          },
+          { session }
+        );
+        await MongoModels.Notification.deleteMany(
+          {
+            $or: [
+              { patientId: patientIdString },
+              { appointmentId: { $in: appointmentIds } },
+              { patientMobile: { $in: phoneVariants } },
+            ],
+          },
+          { session }
+        );
+        await MongoModels.AuditLog.deleteMany({ entityId: { $in: relatedEntityIds } }, { session });
+
+        const result = await MongoModels.Patient.deleteOne({ _id: patientId }, { session });
+        if (result.deletedCount !== 1) return;
+
+        await MongoModels.AuditLog.create(
+          [{
+            userId: actor.userId,
+            userName: actor.userName,
+            userRole: actor.userRole,
+            action: 'PATIENT_PERMANENTLY_DELETED',
+            entityType: 'PATIENT',
+            details: 'Permanently deleted a patient and all linked records',
+            ipAddress: actor.ipAddress,
+          }],
+          { session }
+        );
+        deleted = true;
+      });
+      return deleted;
+    } finally {
+      await session.endSession();
+    }
+  }
+
   async listAppointments(filters?: {
     date?: string;
     status?: AppointmentStatus;
